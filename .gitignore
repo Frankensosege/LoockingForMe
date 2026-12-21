@@ -4,7 +4,9 @@
 # 예외: Git에 포함할 대상 (앞의 !가 핵심)
 !/.gitignore
 !/index.html
-!/DesignGuideLine.md
+!/app-ads.txt
+!/docs/
+!/docs/DesignGuideLine.md
 !/LoockingForMe/
 !/LoockingForMe/**
 
