@@ -4,33 +4,10 @@
     android:height="108dp"
     android:viewportWidth="108"
     android:viewportHeight="108">
-
-    <!-- 돋보기 렌즈 -->
     <path
-        android:pathData="M48,46m-18,0a18,18 0,1 1,36 0a18,18 0,1 1,-36 0"
-        android:strokeColor="#FAECE7"
-        android:strokeWidth="6"
-        android:fillColor="#00000000" />
-
-    <!-- 돋보기 손잡이 -->
-    <path
-        android:pathData="M61,59 L76,74"
-        android:strokeColor="#FAECE7"
-        android:strokeWidth="7"
-        android:strokeLineCap="round"
-        android:fillColor="#00000000" />
-
-    <!-- 눈 -->
-    <path
-        android:pathData="M48,38m-3.5,0a3.5,3.5 0,1 1,7 0a3.5,3.5 0,1 1,-7 0"
-        android:fillColor="#FAECE7" />
-
-    <!-- 미소 -->
-    <path
-        android:pathData="M40,50 Q48,58 56,50"
-        android:strokeColor="#FAECE7"
-        android:strokeWidth="4"
-        android:strokeLineCap="round"
-        android:fillColor="#00000000" />
-
+        android:fillColor="#FFFFFF"
+        android:pathData="M54,30 C42,30 32,40 32,54 C32,68 42,78 54,78 C66,78 76,68 76,54 C76,40 66,30 54,30 Z
+                          M46,50 C44,50 42,48 42,46 C42,44 44,42 46,42 C48,42 50,44 50,46 C50,48 48,50 46,50 Z
+                          M62,50 C60,50 58,48 58,46 C58,44 60,42 62,42 C64,42 66,44 66,46 C66,48 64,50 62,50 Z
+                          M54,70 C46,70 39,65 37,58 L71,58 C69,65 62,70 54,70 Z"/>
 </vector>

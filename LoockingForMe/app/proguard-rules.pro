@@ -7,7 +7,7 @@
 -keep class com.google.android.gms.** { *; }
 
 # Keep Room entities and DAOs
--keep class com.frankensosege.lookingforme.data.** { *; }
+-keep class com.frankensosege.loockingforme.data.** { *; }
 
 # Keep data classes used with Gson/serialization
 -keepclassmembers class * {

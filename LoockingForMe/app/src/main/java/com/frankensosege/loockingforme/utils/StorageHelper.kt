@@ -5,13 +5,26 @@ import android.content.Intent
 import android.net.Uri
 import android.os.Build
 import android.provider.Settings
+import androidx.activity.result.ActivityResultLauncher
 
 /**
  * Storage Access Framework(SAF) 및 권한 처리 유틸리티
+ * - 폴더 선택 인텐트 생성
  * - Persistable URI 권한 유지
  * - 미디어 접근 권한 확인 (Android 9~13+ 대응)
  */
 object StorageHelper {
+
+    /**
+     * SAF 디렉토리 선택 인텐트 실행
+     * ActivityResultLauncher<Uri?> (OpenDocumentTree)와 함께 사용
+     */
+    fun launchDirectoryPicker(
+        launcher: ActivityResultLauncher<Uri?>,
+        initialUri: Uri? = null,
+    ) {
+        launcher.launch(initialUri)
+    }
 
     /**
      * SAF로 선택한 URI에 Persistable 권한 부여
@@ -26,6 +39,22 @@ object StorageHelper {
             // 이미 권한이 있거나 부여 불가 — 무시
         }
     }
+
+    /**
+     * 이전에 부여받은 Persistable URI 권한 목록 반환
+     */
+    fun getPersistedUriPermissions(context: Context): List<Uri> =
+        context.contentResolver.persistedUriPermissions
+            .filter { it.isReadPermission }
+            .map { it.uri }
+
+    /**
+     * 특정 URI에 대한 읽기 권한 보유 여부 확인
+     */
+    fun hasUriPermission(context: Context, uri: Uri): Boolean =
+        context.contentResolver.persistedUriPermissions.any {
+            it.uri == uri && it.isReadPermission
+        }
 
     /**
      * Android 버전별 미디어 읽기 권한 문자열 반환

@@ -1,4 +1,3 @@
-
 package com.frankensosege.loockingforme.ui.result
 
 import android.annotation.SuppressLint
@@ -610,4 +609,3 @@ private fun ReclassifyDialogPreview() {
         )
     }
 }
-

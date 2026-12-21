@@ -36,7 +36,7 @@ interface AppStringsDao {
  */
 @Database(
     entities  = [AppStrings::class],
-    version   = 10,
+    version   = 9,
     exportSchema = true,
 )
 abstract class StringsDatabase : RoomDatabase() {

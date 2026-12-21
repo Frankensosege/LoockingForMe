@@ -1,8 +1,11 @@
+import org.jetbrains.kotlin.gradle.dsl.JvmTarget
+
 plugins {
     alias(libs.plugins.android.application)
     alias(libs.plugins.kotlin.android)
     // kotlin.plugin.compose는 Kotlin 2.0.0+에서만 사용 가능
     // Kotlin 1.9.22에서는 composeOptions.kotlinCompilerExtensionVersion으로 처리
+    alias(libs.plugins.kotlin.compose)
     alias(libs.plugins.ksp)
 }
 
@@ -12,10 +15,10 @@ android {
 
     defaultConfig {
         applicationId = "com.frankensosege.loockingforme"
-        minSdk = 28   // Android Q (10) 이상
-        targetSdk = 36
-        versionCode = 4
-        versionName = "1.0.1"
+        minSdk = 29   // Android Q (10) 이상
+        targetSdk = 35
+        versionCode = 5
+        versionName = "1.1.0"
 
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
 
@@ -29,7 +32,6 @@ android {
                 getDefaultProguardFile("proguard-android-optimize.txt"),
                 "proguard-rules.pro"
             )
-            ndk { debugSymbolLevel = "SYMBOL_TABLE" }
             // 실제 광고 단위 ID
             buildConfigField("String", "AD_INTERSTITIAL_ID",    "\"ca-app-pub-2733222333675520/5993113499\"")
             buildConfigField("String", "AD_BANNER_MAIN_ID",     "\"ca-app-pub-2733222333675520/7414453486\"")
@@ -46,6 +48,7 @@ android {
             buildConfigField("String", "AD_BANNER_MAIN_ID",     "\"ca-app-pub-3940256099942544/6300978111\"")
             buildConfigField("String", "AD_BANNER_RESULT_ID",   "\"ca-app-pub-3940256099942544/6300978111\"")
             buildConfigField("String", "AD_BANNER_SETTING_ID",  "\"ca-app-pub-3940256099942544/6300978111\"")
+
         }
     }
 
@@ -54,24 +57,27 @@ android {
         targetCompatibility = JavaVersion.VERSION_17
     }
 
-    kotlinOptions {
-        jvmTarget = "17"
-        freeCompilerArgs += listOf(
-            "-opt-in=androidx.compose.material3.ExperimentalMaterial3Api",
-            "-opt-in=kotlinx.coroutines.ExperimentalCoroutinesApi"
-        )
-    }
+//    kotlinOptions {
+//        jvmTarget = "17"
+//        freeCompilerArgs += listOf(
+//            "-opt-in=androidx.compose.material3.ExperimentalMaterial3Api",
+//            "-opt-in=kotlinx.coroutines.ExperimentalCoroutinesApi"
+//        )
+//    }
 
     buildFeatures {
         compose = true
         buildConfig = true
     }
 
-    composeOptions {
-        kotlinCompilerExtensionVersion = "1.5.8"
-    }
+//    composeOptions {
+//        kotlinCompilerExtensionVersion = "1.5.8"
+//    }
 
     // TFLite 모델 파일 압축 비활성화 — 런타임에 직접 MappedByteBuffer로 읽어야 함
+    aaptOptions {
+        noCompress += "tflite"
+    }
 
     packaging {
         resources {
@@ -85,8 +91,6 @@ android {
         abortOnError = false
         checkDependencies = true
     }
-
-    androidResources { noCompress += "tflite" }
 }
 
 // Room schema export 경로 설정
@@ -94,6 +98,16 @@ ksp {
     arg("room.schemaLocation", "$projectDir/schemas")
     arg("room.incremental", "true")
     arg("room.expandProjection", "true")
+}
+
+kotlin {
+    compilerOptions {
+        jvmTarget = JvmTarget.fromTarget("17")
+        optIn.addAll(
+            "androidx.compose.material3.ExperimentalMaterial3Api",
+            "kotlinx.coroutines.ExperimentalCoroutinesApi"
+        )
+    }
 }
 
 dependencies {
@@ -144,19 +158,18 @@ dependencies {
     implementation("org.tensorflow:tensorflow-lite:2.14.0")
     implementation("org.tensorflow:tensorflow-lite-support:0.4.4")
 
+    implementation("com.google.android.gms:play-services-ads:25.6.0")
+
+    // in-app update
+    implementation(libs.play.app.update)
+    implementation(libs.play.app.update.ktx)
+
     // Slack Compose Lint
     lintChecks(libs.slack.compose.lint)
 
     // Debug
     debugImplementation(libs.androidx.ui.tooling)
     debugImplementation(libs.androidx.ui.test.manifest)
-
-    // Play 인앱 업데이트
-    implementation("com.google.android.play:app-update-ktx:2.1.0")
-
-    //AdMob 광고 SDK
-    implementation("com.google.android.gms:play-services-ads:23.6.0")
-    implementation("com.google.android.ump:user-messaging-platform:3.1.0")
 
     // Testing
     testImplementation(libs.junit)

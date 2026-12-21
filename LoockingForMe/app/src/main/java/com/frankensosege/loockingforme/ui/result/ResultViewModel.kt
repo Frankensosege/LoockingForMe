@@ -17,7 +17,6 @@ import kotlinx.coroutines.flow.launchIn
 import kotlinx.coroutines.flow.onEach
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
-import androidx.core.net.toUri
 
 data class ResultUiState(
     val strings: AppStrings          = AppStrings.defaultStrings,
@@ -137,8 +136,7 @@ class ResultViewModel(
         val state = _uiState.value
         return state.photoItems
             .filter { it.id in state.selectedIds }
-            .mapNotNull { try {
-                it.fileUri.toUri() } catch (e: Exception) { null } }
+            .mapNotNull { try { android.net.Uri.parse(it.fileUri) } catch (e: Exception) { null } }
     }
 
     // ─── 재분류 ──────────────────────────────────────────────────────────────

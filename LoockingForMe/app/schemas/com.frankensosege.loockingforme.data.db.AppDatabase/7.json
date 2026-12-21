@@ -2,11 +2,11 @@
   "formatVersion": 1,
   "database": {
     "version": 7,
-    "identityHash": "676f58c5f14046126e25a889317361f1",
+    "identityHash": "1e3d55b5477f872d796fcede914e0457",
     "entities": [
       {
         "tableName": "photo_lists",
-        "createSql": "CREATE TABLE IF NOT EXISTS `${TABLE_NAME}` (`id` INTEGER PRIMARY KEY AUTOINCREMENT NOT NULL, `name` TEXT NOT NULL, `created_at` INTEGER NOT NULL, `last_scanned_at` INTEGER NOT NULL, `is_scanned` INTEGER NOT NULL, `is_unclassified` INTEGER NOT NULL)",
+        "createSql": "CREATE TABLE IF NOT EXISTS `${TABLE_NAME}` (`id` INTEGER PRIMARY KEY AUTOINCREMENT NOT NULL, `name` TEXT NOT NULL, `source_dir_uri` TEXT NOT NULL, `created_at` INTEGER NOT NULL, `last_scanned_at` INTEGER NOT NULL, `is_scanned` INTEGER NOT NULL, `is_unclassified` INTEGER NOT NULL)",
         "fields": [
           {
             "fieldPath": "id",
@@ -17,6 +17,12 @@
           {
             "fieldPath": "name",
             "columnName": "name",
+            "affinity": "TEXT",
+            "notNull": true
+          },
+          {
+            "fieldPath": "sourceDirUri",
+            "columnName": "source_dir_uri",
             "affinity": "TEXT",
             "notNull": true
           },
@@ -212,7 +218,7 @@
     "views": [],
     "setupQueries": [
       "CREATE TABLE IF NOT EXISTS room_master_table (id INTEGER PRIMARY KEY,identity_hash TEXT)",
-      "INSERT OR REPLACE INTO room_master_table (id,identity_hash) VALUES(42, '676f58c5f14046126e25a889317361f1')"
+      "INSERT OR REPLACE INTO room_master_table (id,identity_hash) VALUES(42, '1e3d55b5477f872d796fcede914e0457')"
     ]
   }
 }

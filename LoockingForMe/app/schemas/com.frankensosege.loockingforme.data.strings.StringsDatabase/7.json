@@ -2,11 +2,11 @@
   "formatVersion": 1,
   "database": {
     "version": 7,
-    "identityHash": "7c813e851a8479bdf42016f13b170a3f",
+    "identityHash": "3e92d9558648dc3b4b036c3c7623d8b5",
     "entities": [
       {
         "tableName": "app_strings",
-        "createSql": "CREATE TABLE IF NOT EXISTS `${TABLE_NAME}` (`language_code` TEXT NOT NULL, `app_name` TEXT NOT NULL, `save_and_start` TEXT NOT NULL, `settings` TEXT NOT NULL, `close_app` TEXT NOT NULL, `cancel` TEXT NOT NULL, `delete` TEXT NOT NULL, `setting_title` TEXT NOT NULL, `setting_language` TEXT NOT NULL, `setting_source_dir` TEXT NOT NULL, `setting_source_dir_hint` TEXT NOT NULL, `setting_scan_dir` TEXT NOT NULL, `setting_scan_dir_hint` TEXT NOT NULL, `setting_select_folder` TEXT NOT NULL, `setting_similarity_threshold` TEXT NOT NULL, `setting_similarity_hint` TEXT NOT NULL, `main_title` TEXT NOT NULL, `main_add_list` TEXT NOT NULL, `main_list_name_hint` TEXT NOT NULL, `main_find_me` TEXT NOT NULL, `main_no_lists` TEXT NOT NULL, `main_scan_dir_label` TEXT NOT NULL, `main_face_not_set` TEXT NOT NULL, `main_face_set` TEXT NOT NULL, `face_picker_title` TEXT NOT NULL, `face_picker_tap_hint` TEXT NOT NULL, `face_picker_no_face` TEXT NOT NULL, `face_picker_select_photo` TEXT NOT NULL, `face_picker_detecting` TEXT NOT NULL, `face_picker_nosource_dir` TEXT NOT NULL, `face_picker_empty_dir` TEXT NOT NULL, `scan_in_progress` TEXT NOT NULL, `scan_complete` TEXT NOT NULL, `scan_no_result` TEXT NOT NULL, `result_title` TEXT NOT NULL, `result_back` TEXT NOT NULL, `result_empty` TEXT NOT NULL, `result_select_all` TEXT NOT NULL, `result_deselect_all` TEXT NOT NULL, `result_delete_selected` TEXT NOT NULL, `result_share_bluetooth` TEXT NOT NULL, `result_selected_count` TEXT NOT NULL, `result_delete_confirm` TEXT NOT NULL, `result_long_press_hint` TEXT NOT NULL, `scan_has_existing_title` TEXT NOT NULL, `scan_has_existing_message` TEXT NOT NULL, `scan_restart_delete` TEXT NOT NULL, `scan_restart_skip` TEXT NOT NULL, `face_add_sample` TEXT NOT NULL, `face_sample_count` TEXT NOT NULL, `unclassified_list_name` TEXT NOT NULL, `result_reclassify` TEXT NOT NULL, `result_reclassify_title` TEXT NOT NULL, `result_reclassify_hint` TEXT NOT NULL, `result_reclassify_save` TEXT NOT NULL, `permission_required` TEXT NOT NULL, `permission_go_settings` TEXT NOT NULL, `permission_rationale` TEXT NOT NULL, `update_ready_msg` TEXT NOT NULL, `update_restart` TEXT NOT NULL, `update_later` TEXT NOT NULL, PRIMARY KEY(`language_code`))",
+        "createSql": "CREATE TABLE IF NOT EXISTS `${TABLE_NAME}` (`language_code` TEXT NOT NULL, `app_name` TEXT NOT NULL, `save_and_start` TEXT NOT NULL, `settings` TEXT NOT NULL, `close_app` TEXT NOT NULL, `cancel` TEXT NOT NULL, `confirm` TEXT NOT NULL, `delete` TEXT NOT NULL, `setting_title` TEXT NOT NULL, `setting_language` TEXT NOT NULL, `setting_source_dir` TEXT NOT NULL, `setting_source_dir_hint` TEXT NOT NULL, `setting_scan_dir` TEXT NOT NULL, `setting_scan_dir_hint` TEXT NOT NULL, `setting_select_folder` TEXT NOT NULL, `setting_similarity_threshold` TEXT NOT NULL, `setting_similarity_hint` TEXT NOT NULL, `main_title` TEXT NOT NULL, `main_add_list` TEXT NOT NULL, `main_list_name_hint` TEXT NOT NULL, `main_find_me` TEXT NOT NULL, `main_select_face` TEXT NOT NULL, `main_no_lists` TEXT NOT NULL, `main_scan_dir_label` TEXT NOT NULL, `main_face_not_set` TEXT NOT NULL, `main_face_set` TEXT NOT NULL, `face_picker_title` TEXT NOT NULL, `face_picker_tap_hint` TEXT NOT NULL, `face_picker_no_face` TEXT NOT NULL, `face_picker_select_photo` TEXT NOT NULL, `scan_in_progress` TEXT NOT NULL, `scan_complete` TEXT NOT NULL, `scan_no_result` TEXT NOT NULL, `result_title` TEXT NOT NULL, `result_back` TEXT NOT NULL, `result_empty` TEXT NOT NULL, `result_select_all` TEXT NOT NULL, `result_deselect_all` TEXT NOT NULL, `result_delete_selected` TEXT NOT NULL, `result_share_bluetooth` TEXT NOT NULL, `result_selected_count` TEXT NOT NULL, `result_delete_confirm` TEXT NOT NULL, `result_long_press_hint` TEXT NOT NULL, `scan_has_existing_title` TEXT NOT NULL, `scan_has_existing_message` TEXT NOT NULL, `scan_restart_delete` TEXT NOT NULL, `scan_restart_skip` TEXT NOT NULL, `face_add_sample` TEXT NOT NULL, `face_sample_count` TEXT NOT NULL, `unclassified_list_name` TEXT NOT NULL, `result_reclassify` TEXT NOT NULL, `result_reclassify_title` TEXT NOT NULL, `result_reclassify_hint` TEXT NOT NULL, `result_reclassify_save` TEXT NOT NULL, `result_reclassify_confirm` TEXT NOT NULL, `permission_required` TEXT NOT NULL, `permission_go_settings` TEXT NOT NULL, `permission_rationale` TEXT NOT NULL, `setting_oss_licenses` TEXT NOT NULL, `license_section_model` TEXT NOT NULL, `license_section_library` TEXT NOT NULL, `license_mlkit_notice` TEXT NOT NULL, `license_back` TEXT NOT NULL, PRIMARY KEY(`language_code`))",
         "fields": [
           {
             "fieldPath": "languageCode",
@@ -41,6 +41,12 @@
           {
             "fieldPath": "cancel",
             "columnName": "cancel",
+            "affinity": "TEXT",
+            "notNull": true
+          },
+          {
+            "fieldPath": "confirm",
+            "columnName": "confirm",
             "affinity": "TEXT",
             "notNull": true
           },
@@ -129,6 +135,12 @@
             "notNull": true
           },
           {
+            "fieldPath": "mainSelectFace",
+            "columnName": "main_select_face",
+            "affinity": "TEXT",
+            "notNull": true
+          },
+          {
             "fieldPath": "mainNoLists",
             "columnName": "main_no_lists",
             "affinity": "TEXT",
@@ -173,24 +185,6 @@
           {
             "fieldPath": "facePickerSelectPhoto",
             "columnName": "face_picker_select_photo",
-            "affinity": "TEXT",
-            "notNull": true
-          },
-          {
-            "fieldPath": "facePickerDetecting",
-            "columnName": "face_picker_detecting",
-            "affinity": "TEXT",
-            "notNull": true
-          },
-          {
-            "fieldPath": "facePickerNoSourceDir",
-            "columnName": "face_picker_nosource_dir",
-            "affinity": "TEXT",
-            "notNull": true
-          },
-          {
-            "fieldPath": "facePickerEmptyDir",
-            "columnName": "face_picker_empty_dir",
             "affinity": "TEXT",
             "notNull": true
           },
@@ -339,6 +333,12 @@
             "notNull": true
           },
           {
+            "fieldPath": "resultReclassifyConfirm",
+            "columnName": "result_reclassify_confirm",
+            "affinity": "TEXT",
+            "notNull": true
+          },
+          {
             "fieldPath": "permissionRequired",
             "columnName": "permission_required",
             "affinity": "TEXT",
@@ -357,20 +357,32 @@
             "notNull": true
           },
           {
-            "fieldPath": "updateReadyMsg",
-            "columnName": "update_ready_msg",
+            "fieldPath": "settingOssLicenses",
+            "columnName": "setting_oss_licenses",
             "affinity": "TEXT",
             "notNull": true
           },
           {
-            "fieldPath": "updateRestart",
-            "columnName": "update_restart",
+            "fieldPath": "licenseSectionModel",
+            "columnName": "license_section_model",
             "affinity": "TEXT",
             "notNull": true
           },
           {
-            "fieldPath": "updateLater",
-            "columnName": "update_later",
+            "fieldPath": "licenseSectionLibrary",
+            "columnName": "license_section_library",
+            "affinity": "TEXT",
+            "notNull": true
+          },
+          {
+            "fieldPath": "licenseMlKitNotice",
+            "columnName": "license_mlkit_notice",
+            "affinity": "TEXT",
+            "notNull": true
+          },
+          {
+            "fieldPath": "licenseBack",
+            "columnName": "license_back",
             "affinity": "TEXT",
             "notNull": true
           }
@@ -388,7 +400,7 @@
     "views": [],
     "setupQueries": [
       "CREATE TABLE IF NOT EXISTS room_master_table (id INTEGER PRIMARY KEY,identity_hash TEXT)",
-      "INSERT OR REPLACE INTO room_master_table (id,identity_hash) VALUES(42, '7c813e851a8479bdf42016f13b170a3f')"
+      "INSERT OR REPLACE INTO room_master_table (id,identity_hash) VALUES(42, '3e92d9558648dc3b4b036c3c7623d8b5')"
     ]
   }
 }

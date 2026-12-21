@@ -84,7 +84,6 @@ data class ModelSpec(
             // (FIXED_128과는 차이가 작아 사실상 동률, PER_IMAGE는 열세)
             normalization = InputNormalization.ZERO_ONE,
             geometry      = AlignGeometry(eyeDistRatio = 0.33f, eyeYRatio = 0.40f),
-            useNnapi = false,
         )
     }
 }

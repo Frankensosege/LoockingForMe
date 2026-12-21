@@ -1,7 +1,12 @@
 [versions]
-agp = "8.13.2"
-kotlin = "1.9.22"
-ksp = "1.9.22-1.0.17"
+#agp = "8.5.2"
+#kotlin = "1.9.22"
+#ksp = "1.9.22-1.0.17"
+agp = "8.12.0"
+kotlin = "2.4.21"
+ksp = "2.3.14"
+room = "2.8.5"
+appUpdate = "2.1.0"
 
 # ── Kotlin 1.9.22 호환 검증 버전 ─────────────────────────────────────────────
 # lifecycle 2.9.x / activityCompose 1.10.x 는 Kotlin 2.0+ 전용 → 다운그레이드
@@ -15,7 +20,6 @@ junit = "4.13.2"
 junitVersion = "1.2.1"
 espressoCore = "3.6.1"
 roomRuntime = "2.6.1"
-tarsosdspAndroid = "2.4"
 roomCommonJvm = "2.7.2"
 composeLint = "1.4.2"
 navigationCompose = "2.7.7"
@@ -50,9 +54,16 @@ androidx-material-icons-extended = { group = "androidx.compose.material", name =
 androidx-navigation-compose = { group = "androidx.navigation", name = "navigation-compose", version.ref = "navigationCompose" }
 
 # Room
-androidx-room-runtime = { group = "androidx.room", name = "room-runtime", version.ref = "roomRuntime" }
-androidx-room-ktx = { group = "androidx.room", name = "room-ktx", version.ref = "roomRuntime" }
-androidx-room-compiler = { group = "androidx.room", name = "room-compiler", version.ref = "roomRuntime" }
+#androidx-room-runtime = { group = "androidx.room", name = "room-runtime", version.ref = "roomRuntime" }
+#androidx-room-ktx = { group = "androidx.room", name = "room-ktx", version.ref = "roomRuntime" }
+#androidx-room-compiler = { group = "androidx.room", name = "room-compiler", version.ref = "roomRuntime" }
+androidx-room-runtime = { group = "androidx.room", name = "room-runtime", version.ref = "room" }
+androidx-room-ktx = { group = "androidx.room", name = "room-ktx", version.ref = "room" }
+androidx-room-compiler = { group = "androidx.room", name = "room-compiler", version.ref = "room" }
+
+# in-app update
+play-app-update = { group = "com.google.android.play", name = "app-update", version.ref = "appUpdate" }
+play-app-update-ktx = { group = "com.google.android.play", name = "app-update-ktx", version.ref = "appUpdate" }
 
 # Coroutines
 kotlinx-coroutines-android = { group = "org.jetbrains.kotlinx", name = "kotlinx-coroutines-android", version.ref = "coroutines" }
@@ -62,9 +73,6 @@ coil-compose = { group = "io.coil-kt", name = "coil-compose", version.ref = "coi
 
 # ML Kit Face Detection
 mlkit-face-detection = { group = "com.google.mlkit", name = "face-detection", version.ref = "mlkitFaceDetection" }
-
-# TarsosDSP
-tarsosdsp-android = { group = "com.github.JorenSix", name = "TarsosDSP", version.ref = "tarsosdspAndroid" }
 
 # Compose Lint
 slack-compose-lint = { group = "com.slack.lint.compose", name = "compose-lint-checks", version.ref = "composeLint" }
@@ -77,5 +85,7 @@ androidx-espresso-core = { group = "androidx.test.espresso", name = "espresso-co
 [plugins]
 android-application = { id = "com.android.application", version.ref = "agp" }
 kotlin-android = { id = "org.jetbrains.kotlin.android", version.ref = "kotlin" }
+
 # kotlin-compose 플러그인은 Kotlin 2.0.0+에서만 존재 — 1.9.22는 composeOptions로 처리
+kotlin-compose = { id = "org.jetbrains.kotlin.plugin.compose", version.ref = "kotlin" }
 ksp = { id = "com.google.devtools.ksp", version.ref = "ksp" }
