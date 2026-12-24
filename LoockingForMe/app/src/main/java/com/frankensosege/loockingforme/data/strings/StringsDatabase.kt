@@ -320,7 +320,14 @@ val initialStrings: Array<AppStrings> = arrayOf(
         settingErrorNotNumber = "숫자를 입력하세요",
         settingErrorMin = "%1\$d 이상 입력하세요",
         settingErrorMax = "%1\$d 이하 입력하세요",
-    ),
+
+        settingOssLicenses   = "오픈소스 라이선스",
+        licenseSectionModel  = "AI 모델",
+        licenseSectionLibrary = "라이브러리",
+        licenseMlKitNotice   = "ML Kit은 사진 데이터를 기기 안에서만 처리하며, 성능·사용량 지표는 Google에 전송될 수 있습니다.",
+        licenseBack          = "뒤로",
+
+        ),
 
     // ── 영어 ──────────────────────────────────────────────────────────────────
     AppStrings(
@@ -413,7 +420,14 @@ val initialStrings: Array<AppStrings> = arrayOf(
         settingErrorNotNumber = "Enter a number",
         settingErrorMin = "Enter %1\$d or more",
         settingErrorMax = "Enter %1\$d or less",
-    ),
+
+        settingOssLicenses   = "Open source licenses",
+        licenseSectionModel  = "AI model",
+        licenseSectionLibrary = "Libraries",
+        licenseMlKitNotice   = "ML Kit processes photos on the device only; performance and usage metrics may be sent to Google.",
+        licenseBack          = "Back",
+
+        ),
 
     // ── 일본어 ────────────────────────────────────────────────────────────────
     AppStrings(
@@ -506,6 +520,12 @@ val initialStrings: Array<AppStrings> = arrayOf(
         settingErrorNotNumber = "数字を入力してください",
         settingErrorMin = "%1\$d以上を入力してください",
         settingErrorMax = "%1\$d以下を入力してください",
+
+        settingOssLicenses   = "オープンソースライセンス",
+        licenseSectionModel  = "AIモデル",
+        licenseSectionLibrary = "ライブラリ",
+        licenseMlKitNotice   = "ML Kitは写真データを端末内でのみ処理しますが、性能・使用状況の指標がGoogleに送信される場合があります。",
+        licenseBack          = "戻る",
     ),
 
     // ── 중국어 ────────────────────────────────────────────────────────────────
@@ -599,5 +619,12 @@ val initialStrings: Array<AppStrings> = arrayOf(
         settingErrorNotNumber = "请输入数字",
         settingErrorMin = "请输入不小于%1\$d的值",
         settingErrorMax = "请输入不大于%1\$d的值",
+
+        settingOssLicenses   = "开源许可",
+        licenseSectionModel  = "AI 模型",
+        licenseSectionLibrary = "库",
+        licenseMlKitNotice   = "ML Kit 仅在设备上处理照片数据，性能和使用情况指标可能会发送给 Google。",
+        licenseBack          = "返回",
+
     ),
 )

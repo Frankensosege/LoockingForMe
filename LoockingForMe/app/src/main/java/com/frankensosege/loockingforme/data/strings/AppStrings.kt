@@ -282,7 +282,24 @@ data class AppStrings(
 
     @ColumnInfo(name = "setting_error_max")
     val settingErrorMax: String,
-) {
+
+    // ── 오픈소스 라이선스 ─────────────────────────────────────────────────────
+    @ColumnInfo(name = "setting_oss_licenses")
+    val settingOssLicenses: String,
+
+    @ColumnInfo(name = "license_section_model")
+    val licenseSectionModel: String,
+
+    @ColumnInfo(name = "license_section_library")
+    val licenseSectionLibrary: String,
+
+    @ColumnInfo(name = "license_mlkit_notice")
+    val licenseMlKitNotice: String,
+
+    @ColumnInfo(name = "license_back")
+    val licenseBack: String,
+
+    ) {
     companion object {
         /** 앱 미시작 시 기본값 (한국어 기준) */
         val defaultStrings = AppStrings(
@@ -375,6 +392,13 @@ data class AppStrings(
             settingErrorNotNumber = "숫자를 입력하세요",
             settingErrorMin = "%1\$d 이상 입력하세요",
             settingErrorMax = "%1\$d 이하 입력하세요",
-        )
+
+            settingOssLicenses   = "오픈소스 라이선스",
+            licenseSectionModel  = "AI 모델",
+            licenseSectionLibrary = "라이브러리",
+            licenseMlKitNotice   = "ML Kit은 사진 데이터를 기기 안에서만 처리하며, 성능·사용량 지표는 Google에 전송될 수 있습니다.",
+            licenseBack          = "뒤로",
+
+            )
     }
 }

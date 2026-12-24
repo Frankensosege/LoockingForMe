@@ -1,5 +1,6 @@
 package com.frankensosege.loockingforme.ui.license
 
+import android.annotation.SuppressLint
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
@@ -37,6 +38,7 @@ import com.frankensosege.loockingforme.data.strings.StringsRepository
 import com.frankensosege.loockingforme.ui.theme.LoockingForMeTheme
 
 /** 오픈소스 라이선스 화면 (설정 화면에서 진입) */
+@SuppressLint("ComposeViewModelInjection")
 @Composable
 fun LicenseScreen(
     modifier: Modifier = Modifier,
@@ -53,17 +55,17 @@ fun LicenseScreen(
     val uiState by vm.uiState.collectAsStateWithLifecycle()
 
     LicenseScreenContent(
-        modifier       = modifier,
         strings        = uiState.strings,
+        modifier       = modifier,
         onNavigateBack = onNavigateBack,
     )
 }
 
 @Composable
 private fun LicenseScreenContent(
-    modifier: Modifier = Modifier,
     strings: AppStrings,
-    onNavigateBack: () -> Unit,
+    modifier: Modifier = Modifier,
+    onNavigateBack: () -> Unit
 ) {
     Scaffold(
         modifier = modifier,
@@ -123,10 +125,7 @@ private fun LicenseScreenContent(
 }
 
 @Composable
-private fun SectionHeader(
-    modifier: Modifier = Modifier,
-    title: String,
-) {
+private fun SectionHeader(title: String, modifier: Modifier = Modifier) {
     Text(
         text       = title,
         modifier   = modifier,
@@ -137,10 +136,7 @@ private fun SectionHeader(
 }
 
 @Composable
-private fun LicenseItem(
-    modifier: Modifier = Modifier,
-    entry: LicenseEntry,
-) {
+private fun LicenseItem(entry: LicenseEntry, modifier: Modifier = Modifier) {
     val uriHandler = LocalUriHandler.current
     Column(
         modifier = modifier.fillMaxWidth(),
