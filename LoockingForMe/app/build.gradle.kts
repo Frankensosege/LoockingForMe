@@ -155,8 +155,7 @@ dependencies {
 
     // TFLite — FaceNet 임베딩 추론
     // GPU delegate plugin은 버전 충돌 문제로 제외, NNAPI + CPU 폴백 사용
-    implementation("org.tensorflow:tensorflow-lite:2.14.0")
-    implementation("org.tensorflow:tensorflow-lite-support:0.4.4")
+    implementation("org.tensorflow:tensorflow-lite:2.17.0")
 
     implementation("com.google.android.gms:play-services-ads:25.6.0")
 

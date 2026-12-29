@@ -66,6 +66,7 @@ private fun settingViewModel(): SettingViewModel {
 @Composable
 fun SettingScreen(
     onSaveAndStart: () -> Unit,
+    onNavigateToLicenses: () -> Unit,
     modifier: Modifier = Modifier,
     vm: SettingViewModel = settingViewModel()
 ) {
@@ -82,6 +83,7 @@ fun SettingScreen(
             uri?.let { vm.onScanDirSelected(it) }
         },
         onSimilarityChanged = vm::onSimilarityInputChanged,
+        onNavigateToLicenses = onNavigateToLicenses,
         onSaveAndStart = {
             vm.saveAndMarkSetupDone()
             onSaveAndStart()
@@ -96,6 +98,7 @@ private fun SettingScreenContent(
     onSourceDirSelected: (android.net.Uri?) -> Unit,
     onScanDirSelected: (android.net.Uri?) -> Unit,
     onSimilarityChanged: (String) -> Unit,
+    onNavigateToLicenses: () -> Unit,
     modifier: Modifier = Modifier,
     onSaveAndStart: () -> Unit
 ) {
@@ -186,6 +189,13 @@ private fun SettingScreenContent(
                     onChanged  = onSimilarityChanged,
                 )
             }
+
+            HorizontalDivider()
+
+            OutlinedButton(
+                onClick  = onNavigateToLicenses,
+                modifier = Modifier.fillMaxWidth(),
+            ) { Text(text = strings.settingOssLicenses) }
 
             Spacer(modifier = Modifier.height(8.dp))
 
@@ -369,6 +379,7 @@ private fun SettingScreenPreview() {
                 onSourceDirSelected = {},
                 onScanDirSelected = {},
                 onSimilarityChanged = {},
+                onNavigateToLicenses = {},
                 onSaveAndStart   = {},
             )
         }
@@ -386,6 +397,7 @@ private fun SettingScreenDarkPreview() {
                 onSourceDirSelected = {},
                 onScanDirSelected = {},
                 onSimilarityChanged = {},
+                onNavigateToLicenses = {},
                 onSaveAndStart   = {},
             )
         }

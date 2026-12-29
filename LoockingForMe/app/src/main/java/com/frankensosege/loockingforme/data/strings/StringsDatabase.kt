@@ -36,7 +36,7 @@ interface AppStringsDao {
  */
 @Database(
     entities  = [AppStrings::class],
-    version   = 9,
+    version   = 10,
     exportSchema = true,
 )
 abstract class StringsDatabase : RoomDatabase() {
@@ -46,6 +46,21 @@ abstract class StringsDatabase : RoomDatabase() {
     companion object {
         @Volatile
         private var INSTANCE: StringsDatabase? = null
+
+        /** app_strings에 컬럼이 없을 때만 추가 (SQLite는 ADD COLUMN IF NOT EXISTS 미지원) */
+        private fun addColumnIfMissing(
+             database: androidx.sqlite.db.SupportSQLiteDatabase,
+             column: String,
+             definition: String,
+        ) {
+            database.query("PRAGMA table_info(app_strings)").use { cursor ->
+                val nameIdx = cursor.getColumnIndex("name")
+                while (cursor.moveToNext()) {
+                    if (cursor.getString(nameIdx) == column) return
+                }
+            }
+            database.execSQL("ALTER TABLE app_strings ADD COLUMN $column $definition")
+        }
 
         fun getInstance(context: Context): StringsDatabase =
             INSTANCE ?: synchronized(this) {
@@ -214,6 +229,21 @@ abstract class StringsDatabase : RoomDatabase() {
                                 database.execSQL("UPDATE app_strings SET setting_error_max = '请输入不大于%1\$d的值' WHERE language_code = 'zh'")
                             }
                         }
+                        ,
+                        object : androidx.room.migration.Migration(9, 10) {
+                                override fun migrate(database: androidx.sqlite.db.SupportSQLiteDatabase) {
+                                        // 오픈소스 라이선스 화면 문구 — 이미 컬럼이 있는 DB(이전 빌드)에서도 안전하도록 존재 확인 후 추가
+                                        addColumnIfMissing(database, "setting_oss_licenses", "TEXT NOT NULL DEFAULT '오픈소스 라이선스'")
+                                        addColumnIfMissing(database, "license_section_model", "TEXT NOT NULL DEFAULT 'AI 모델'")
+                                        addColumnIfMissing(database, "license_section_library", "TEXT NOT NULL DEFAULT '라이브러리'")
+                                        addColumnIfMissing(database, "license_mlkit_notice", "TEXT NOT NULL DEFAULT 'ML Kit은 사진 데이터를 기기 안에서만 처리하며, 성능·사용량 지표는 Google에 전송될 수 있습니다.'")
+                                        addColumnIfMissing(database, "license_back", "TEXT NOT NULL DEFAULT '뒤로'")
+                                        database.execSQL("UPDATE app_strings SET setting_oss_licenses = '오픈소스 라이선스', license_section_model = 'AI 모델', license_section_library = '라이브러리', license_mlkit_notice = 'ML Kit은 사진 데이터를 기기 안에서만 처리하며, 성능·사용량 지표는 Google에 전송될 수 있습니다.', license_back = '뒤로' WHERE language_code = 'ko'")
+                                        database.execSQL("UPDATE app_strings SET setting_oss_licenses = 'Open source licenses', license_section_model = 'AI model', license_section_library = 'Libraries', license_mlkit_notice = 'ML Kit processes photos on the device only; performance and usage metrics may be sent to Google.', license_back = 'Back' WHERE language_code = 'en'")
+                                        database.execSQL("UPDATE app_strings SET setting_oss_licenses = 'オープンソースライセンス', license_section_model = 'AIモデル', license_section_library = 'ライブラリ', license_mlkit_notice = 'ML Kitは写真データを端末内でのみ処理しますが、性能・使用状況の指標がGoogleに送信される場合があります。', license_back = '戻る' WHERE language_code = 'ja'")
+                                        database.execSQL("UPDATE app_strings SET setting_oss_licenses = '开源许可', license_section_model = 'AI 模型', license_section_library = '库', license_mlkit_notice = 'ML Kit 仅在设备上处理照片数据，性能和使用情况指标可能会发送给 Google。', license_back = '返回' WHERE language_code = 'zh'")
+                                    }
+                            }
                     )
                     .fallbackToDestructiveMigration()
                     .build()
@@ -320,6 +350,12 @@ val initialStrings: Array<AppStrings> = arrayOf(
         settingErrorNotNumber = "숫자를 입력하세요",
         settingErrorMin = "%1\$d 이상 입력하세요",
         settingErrorMax = "%1\$d 이하 입력하세요",
+
+        settingOssLicenses = "오픈소스 라이선스",
+        licenseSectionModel = "AI 모델",
+        licenseSectionLibrary = "라이브러리",
+        licenseMlKitNotice = "ML Kit은 사진 데이터를 기기 안에서만 처리하며, 성능·사용량 지표는 Google에 전송될 수 있습니다.",
+        licenseBack = "뒤로",
     ),
 
     // ── 영어 ──────────────────────────────────────────────────────────────────
@@ -413,6 +449,12 @@ val initialStrings: Array<AppStrings> = arrayOf(
         settingErrorNotNumber = "Enter a number",
         settingErrorMin = "Enter %1\$d or more",
         settingErrorMax = "Enter %1\$d or less",
+
+        settingOssLicenses = "Open source licenses",
+        licenseSectionModel = "AI model",
+        licenseSectionLibrary = "Libraries",
+        licenseMlKitNotice = "ML Kit processes photos on the device only; performance and usage metrics may be sent to Google.",
+        licenseBack = "Back",
     ),
 
     // ── 일본어 ────────────────────────────────────────────────────────────────
@@ -506,6 +548,12 @@ val initialStrings: Array<AppStrings> = arrayOf(
         settingErrorNotNumber = "数字を入力してください",
         settingErrorMin = "%1\$d以上を入力してください",
         settingErrorMax = "%1\$d以下を入力してください",
+
+        settingOssLicenses = "オープンソースライセンス",
+        licenseSectionModel = "AIモデル",
+        licenseSectionLibrary = "ライブラリ",
+        licenseMlKitNotice = "ML Kitは写真データを端末内でのみ処理しますが、性能・使用状況の指標がGoogleに送信される場合があります。",
+        licenseBack = "戻る",
     ),
 
     // ── 중국어 ────────────────────────────────────────────────────────────────
@@ -599,5 +647,10 @@ val initialStrings: Array<AppStrings> = arrayOf(
         settingErrorNotNumber = "请输入数字",
         settingErrorMin = "请输入不小于%1\$d的值",
         settingErrorMax = "请输入不大于%1\$d的值",
+        settingOssLicenses = "开源许可",
+        licenseSectionModel = "AI 模型",
+        licenseSectionLibrary = "库",
+        licenseMlKitNotice = "ML Kit 仅在设备上处理照片数据，性能和使用情况指标可能会发送给 Google。",
+        licenseBack = "返回",
     ),
 )

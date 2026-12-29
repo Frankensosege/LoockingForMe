@@ -49,6 +49,9 @@ enum class InputNormalization {
 
     /** pixel / 255  →  [0, 1] */
     ZERO_ONE,
+
+    /** (pixel - 127.5) / 127.5  →  [-1, 1] — ArcFace 계열(AuraFace 등) */
+    SYMMETRIC_127_5,
 }
 
 /**
@@ -73,6 +76,7 @@ data class ModelSpec(
     val geometry: AlignGeometry,
     /** NNAPI(기기 가속기) 사용 여부 — false면 CPU fp32. 기기에 따라 NNAPI가 정밀도를 낮출 수 있음 */
     val useNnapi: Boolean = true,
+    val similarityScale: Float = 1f,
 ) {
     companion object {
         /** 현재 사용 중인 모델 (facenet.tflite, 160×160 → 512차원) */
@@ -84,6 +88,16 @@ data class ModelSpec(
             // (FIXED_128과는 차이가 작아 사실상 동률, PER_IMAGE는 열세)
             normalization = InputNormalization.ZERO_ONE,
             geometry      = AlignGeometry(eyeDistRatio = 0.33f, eyeYRatio = 0.40f),
+        )
+
+        val AURAFACE_112 = ModelSpec(
+            fileName        = "auraface_v1_glintr100_wi8.tflite",
+            inputSize       = 112,
+            embeddingDim    = 512,
+            normalization   = InputNormalization.SYMMETRIC_127_5,
+            geometry        = AlignGeometry(eyeDistRatio = 0.3146f, eyeYRatio = 0.4607f),
+            useNnapi        = false,
+            similarityScale = 0.6f,
         )
     }
 }
@@ -109,9 +123,10 @@ data class ModelSpec(
  */
 class FaceAnalyzer(
     private val context: Context,
-    private val spec: ModelSpec = ModelSpec.FACENET_512,
+//    private val spec: ModelSpec = ModelSpec.FACENET_512,
+    private val spec: ModelSpec = ModelSpec.AURAFACE_112,
 ) {
-
+    val similarityScale: Float get() = spec.similarityScale
     // ─── ML Kit 감지기 (2개 — 고정확/광각) ──────────────────────────────────
 
     /** 표준 감지기 — 높은 정확도 */
@@ -426,6 +441,9 @@ class FaceAnalyzer(
             }
             InputNormalization.ZERO_ONE -> {
                 for (k in values.indices) values[k] = values[k] / 255.0f
+            }
+            InputNormalization.SYMMETRIC_127_5 -> {
+                for (k in values.indices) values[k] = (values[k] - 127.5f) / 127.5f
             }
             InputNormalization.PER_IMAGE -> {
                 var sum = 0.0
@@ -783,8 +801,8 @@ class FaceAnalyzer(
         private const val TAG           = "FaceAnalyzer"
         private const val DEBUG_TAG     = "FaceEval"
         private val DEBUG_IMAGE_EXT     = setOf("jpg", "jpeg", "png", "webp")
-        const val MODEL_FILE            = "facenet.tflite"
-        const val INPUT_SIZE            = 160
+        const val MODEL_FILE = "auraface_v1_glintr100_wi8.tflite"
+        const val INPUT_SIZE = 112
         const val EMBEDDING_DIM         = 512
         const val CHANNELS              = 3
         const val FLOAT_BYTES           = 4

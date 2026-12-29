@@ -308,6 +308,12 @@ class PhotoRepository(
         }
         if (listFeatures.isEmpty()) return@withContext
 
+        // 디버그 로그: " (임계값 $threshold)" → " (임계값 $cosineThreshold)"
+        // 비교: best.second >= threshold → best.second >= cosineThreshold
+        // 저장: similarityScore = similarity → (similarity / scale).coerceAtMost(1f)
+        val scale           = faceAnalyzer.similarityScale
+        val cosineThreshold = threshold * scale
+
         val imageUris = faceAnalyzer.listImagesInDirectory(context, scanDirUri)
         if (imageUris.isEmpty()) return@withContext
 

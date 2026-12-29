@@ -73,6 +73,18 @@ val libraryLicenses: List<LicenseEntry> = listOf(
         licenseUrl = APACHE_2_0_URL,
     ),
     LicenseEntry(
+        name = "Google Mobile Ads SDK (AdMob)", owner = "Google LLC",
+        license = "Google Mobile Ads SDK Terms of Service",
+        url = "https://developers.google.com/admob/android/terms",
+        licenseUrl = "https://developers.google.com/admob/android/terms",
+    ),
+    LicenseEntry(
+        name = "Google Play In-App Updates (Play Core app-update)", owner = "Google LLC",
+        license = "Play Core Software Development Kit Terms of Service",
+        url = "https://developer.android.com/guide/playcore/in-app-updates",
+        licenseUrl = "https://developer.android.com/guide/playcore/license",
+    ),
+    LicenseEntry(
         name       = "Coil",
         owner      = "Coil contributors",
         license    = APACHE_2_0_NAME,
