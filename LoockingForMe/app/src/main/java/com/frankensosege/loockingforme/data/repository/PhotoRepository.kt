@@ -308,9 +308,7 @@ class PhotoRepository(
         }
         if (listFeatures.isEmpty()) return@withContext
 
-        // 디버그 로그: " (임계값 $threshold)" → " (임계값 $cosineThreshold)"
-        // 비교: best.second >= threshold → best.second >= cosineThreshold
-        // 저장: similarityScore = similarity → (similarity / scale).coerceAtMost(1f)
+        // 모델별 코사인 분포 차이 보정 (FaceNet=1.0, AuraFace)
         val scale           = faceAnalyzer.similarityScale
         val cosineThreshold = threshold * scale
 
@@ -355,10 +353,10 @@ class PhotoRepository(
                 if (BuildConfig.DEBUG && best != null) {
                     android.util.Log.d("PhotoRepository",
                         "유사도 ${String.format(java.util.Locale.US, "%.3f", best.second)}" +
-                                " (임계값 $threshold) 목록='${best.first.name}' 파일=${uri.lastPathSegment}")
+                                " (임계값 $cosineThreshold) 목록='${best.first.name}' 파일=${uri.lastPathSegment}")
                 }
 
-                if (best != null && best.second >= threshold) {
+                if (best != null && best.second >= cosineThreshold) {
                     val (list, similarity) = best
                     photoItemDao.insertAll(
                         listOf(
@@ -366,7 +364,7 @@ class PhotoRepository(
                                 listId          = list.id,
                                 fileUri         = uri.toString(),
                                 displayName     = uri.lastPathSegment ?: uri.toString(),
-                                similarityScore = similarity,
+                                similarityScore = (similarity / scale).coerceAtMost(1f),
                             )
                         )
                     )

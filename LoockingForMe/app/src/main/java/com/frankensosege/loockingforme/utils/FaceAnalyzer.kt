@@ -77,18 +77,20 @@ data class ModelSpec(
     /** NNAPI(기기 가속기) 사용 여부 — false면 CPU fp32. 기기에 따라 NNAPI가 정밀도를 낮출 수 있음 */
     val useNnapi: Boolean = true,
     val similarityScale: Float = 1f,
+    /** 눈+입꼬리 4점 최소제곱 정렬 사용 여부 — ArcFace 계열 모델용 (랜드마크 부족 시 두 눈 정렬로 대체) */
+    val useLandmarkAlign: Boolean = false,
 ) {
     companion object {
         /** 현재 사용 중인 모델 (facenet.tflite, 160×160 → 512차원) */
-        val FACENET_512 = ModelSpec(
-            fileName      = "facenet.tflite",
-            inputSize     = 160,
-            embeddingDim  = 512,
-            // 실기기 평가(사진 72장): 정렬 수정 후 ZERO_ONE / 눈 간격 0.33이 분리도 1위
-            // (FIXED_128과는 차이가 작아 사실상 동률, PER_IMAGE는 열세)
-            normalization = InputNormalization.ZERO_ONE,
-            geometry      = AlignGeometry(eyeDistRatio = 0.33f, eyeYRatio = 0.40f),
-        )
+//        val FACENET_512 = ModelSpec(
+//            fileName      = "facenet.tflite",
+//            inputSize     = 160,
+//            embeddingDim  = 512,
+//            // 실기기 평가(사진 72장): 정렬 수정 후 ZERO_ONE / 눈 간격 0.33이 분리도 1위
+//            // (FIXED_128과는 차이가 작아 사실상 동률, PER_IMAGE는 열세)
+//            normalization = InputNormalization.ZERO_ONE,
+//            geometry      = AlignGeometry(eyeDistRatio = 0.33f, eyeYRatio = 0.40f),
+//        )
 
         val AURAFACE_112 = ModelSpec(
             fileName        = "auraface_v1_glintr100_wi8.tflite",
@@ -97,7 +99,8 @@ data class ModelSpec(
             normalization   = InputNormalization.SYMMETRIC_127_5,
             geometry        = AlignGeometry(eyeDistRatio = 0.3146f, eyeYRatio = 0.4607f),
             useNnapi        = false,
-            similarityScale = 0.6f,
+            similarityScale = 0.8f,
+            useLandmarkAlign = true,
         )
     }
 }
@@ -145,7 +148,7 @@ class FaceAnalyzer(
             .setPerformanceMode(FaceDetectorOptions.PERFORMANCE_MODE_ACCURATE)
             .setLandmarkMode(FaceDetectorOptions.LANDMARK_MODE_ALL)
             .setClassificationMode(FaceDetectorOptions.CLASSIFICATION_MODE_NONE)
-            .setMinFaceSize(0.03f)
+            .setMinFaceSize(0.015f)
             .build()
     )
 
@@ -212,7 +215,7 @@ class FaceAnalyzer(
      */
     suspend fun detectFaceObjects(bitmap: Bitmap): List<Face> =
         withContext(Dispatchers.Default) {
-            detectFaces(bitmap, accurateDetector)
+            detectFaces(bitmap, accurateDetector).ifEmpty { detectFaces(bitmap, fallbackDetector) }
         }
 
     /** detectFaceObjects() 결과에서 UI 오버레이용 paddedBox Rect 목록 추출 */
@@ -326,11 +329,100 @@ class FaceAnalyzer(
      * 눈 랜드마크가 없으면 박스 기준 크롭으로 대체
      */
     private fun preprocessFace(src: Bitmap, face: Face, geometry: AlignGeometry): Bitmap {
+        if (spec.useLandmarkAlign) alignByLandmarks(src, face)?.let { return it }
         alignToTemplate(src, face, geometry)?.let { return it }
 
         // 폴백: 눈 랜드마크 없음 → 박스 + 12% 패딩 크롭
         val box = paddedBox(face.boundingBox, src.width, src.height, FALLBACK_PAD_RATIO)
         return Bitmap.createScaledBitmap(safeCrop(src, box), spec.inputSize, spec.inputSize, true)
+    }
+
+    /**
+     * 눈 2점 + 입꼬리 2점을 ArcFace 표준 템플릿(112×112)에 최소제곱으로 맞추는
+     * 유사 변환(회전+크기+이동) 1개로 정렬·크롭·리사이즈를 한 번에 처리한다.
+     *
+     * - ML Kit NOSE_BASE는 ArcFace의 코끝 점과 위치가 달라 쓰지 않고, 눈·입꼬리 4점만 사용
+     * - 좌우 구분은 x 좌표 순서로 한다 (ML Kit LEFT/RIGHT 방향 정의에 의존하지 않음)
+     * - 랜드마크가 없거나 눈·입 배치가 비정상이면 null → 호출부가 두 눈 정렬로 대체
+     */
+    private fun alignByLandmarks(src: Bitmap, face: Face): Bitmap? {
+        val size = spec.inputSize
+        val le = face.getLandmark(FaceLandmark.LEFT_EYE)?.position    ?: return null
+        val re = face.getLandmark(FaceLandmark.RIGHT_EYE)?.position   ?: return null
+        val ml = face.getLandmark(FaceLandmark.MOUTH_LEFT)?.position  ?: return null
+        val mr = face.getLandmark(FaceLandmark.MOUTH_RIGHT)?.position ?: return null
+        val (e1, e2) = if (le.x <= re.x) le to re else re to le
+        val (m1, m2) = if (ml.x <= mr.x) ml to mr else mr to ml
+
+        val eyeDist = hypot(e2.x - e1.x, e2.y - e1.y)
+        if (eyeDist < MIN_EYE_DIST_PX) return null
+        // 입이 눈 아래(얼굴 정립 상태)에 있는지 확인 — 4방향 회전 처리 후 이미지 기준
+        val eyeCy   = (e1.y + e2.y) / 2f
+        val mouthCy = (m1.y + m2.y) / 2f
+        val eyeCx   = (e1.x + e2.x) / 2f
+        val mouthCx = (m1.x + m2.x) / 2f
+        if (hypot(mouthCx - eyeCx, mouthCy - eyeCy) < eyeDist * 0.5f) return null
+        if (mouthCy <= eyeCy) return null
+
+        // 원본 좌표계 점: [눈1, 눈2, 입1, 입2]
+        val pts = floatArrayOf(e1.x, e1.y, e2.x, e2.y, m1.x, m1.y, m2.x, m2.y)
+
+        // 목표(템플릿) 점 — 입력 크기에 맞춰 환산
+        val k   = size / 112f
+        val dst = floatArrayOf(
+            ARC_EYE_L_X * k, ARC_EYE_L_Y * k, ARC_EYE_R_X * k, ARC_EYE_R_Y * k,
+            ARC_MOUTH_L_X * k, ARC_MOUTH_L_Y * k, ARC_MOUTH_R_X * k, ARC_MOUTH_R_Y * k,
+        )
+
+        // 출력 전체를 덮을 만큼만 얼굴 주변을 잘라낸다 (눈 간격 기준 반경)
+        val dstEye = (ARC_EYE_R_X - ARC_EYE_L_X) * k
+        val half   = hypot(0.5f, 0.6f) * size / dstEye * eyeDist * 1.3f
+        val cx     = (eyeCx + mouthCx) / 2f
+        val cy     = (eyeCy + mouthCy) / 2f
+        val left   = floor(cx - half).toInt().coerceAtLeast(0)
+        val top    = floor(cy - half).toInt().coerceAtLeast(0)
+        val right  = ceil(cx + half).toInt().coerceAtMost(src.width)
+        val bottom = ceil(cy + half).toInt().coerceAtMost(src.height)
+        if (right - left < 2 || bottom - top < 2) return null
+
+        var region = Bitmap.createBitmap(src, left, top, right - left, bottom - top)
+        val sp = FloatArray(8)
+        for (i in 0 until 4) { sp[i * 2] = pts[i * 2] - left; sp[i * 2 + 1] = pts[i * 2 + 1] - top }
+
+        // 많이 줄여야 할 때는 절반씩 축소해 앨리어싱 방지
+        while (dstEye / hypot(sp[2] - sp[0], sp[3] - sp[1]) < 0.5f && region.width >= 4 && region.height >= 4) {
+            val newW = region.width / 2
+            val newH = region.height / 2
+            val sx   = newW.toFloat() / region.width
+            val sy   = newH.toFloat() / region.height
+            region = Bitmap.createScaledBitmap(region, newW, newH, true)
+            for (i in 0 until 4) { sp[i * 2] *= sx; sp[i * 2 + 1] *= sy }
+        }
+
+        // 최소제곱 유사 변환: x' = a·x − b·y + tx,  y' = b·x + a·y + ty
+        var msx = 0f; var msy = 0f; var mdx = 0f; var mdy = 0f
+        for (i in 0 until 4) { msx += sp[i * 2]; msy += sp[i * 2 + 1]; mdx += dst[i * 2]; mdy += dst[i * 2 + 1] }
+        msx /= 4f; msy /= 4f; mdx /= 4f; mdy /= 4f
+        var num1 = 0f; var num2 = 0f; var den = 0f
+        for (i in 0 until 4) {
+            val xs = sp[i * 2] - msx;  val ys = sp[i * 2 + 1] - msy
+            val xd = dst[i * 2] - mdx; val yd = dst[i * 2 + 1] - mdy
+            num1 += xs * xd + ys * yd
+            num2 += xs * yd - ys * xd
+            den  += xs * xs + ys * ys
+        }
+        if (den < 1e-6f) return null
+        val a  = num1 / den
+        val b  = num2 / den
+        val tx = mdx - (a * msx - b * msy)
+        val ty = mdy - (b * msx + a * msy)
+
+        val matrix = Matrix()
+        matrix.setValues(floatArrayOf(a, -b, tx, b, a, ty, 0f, 0f, 1f))
+
+        val out = Bitmap.createBitmap(size, size, Bitmap.Config.ARGB_8888)
+        Canvas(out).drawBitmap(region, matrix, Paint(Paint.FILTER_BITMAP_FLAG))
+        return out
     }
 
     /**
@@ -408,7 +500,8 @@ class FaceAnalyzer(
 
             val buf    = bitmapToNormalizedBuffer(input, normalization)
             val output = Array(1) { FloatArray(spec.embeddingDim) }
-            tflite.run(buf, output)
+//            tflite.run(buf, output)
+            synchronized(tflite) { tflite.run(buf, output) }
             l2Normalize(output[0])
         } catch (e: Exception) {
             android.util.Log.e(TAG, "추론 실패: ${e.message}")
@@ -817,5 +910,15 @@ class FaceAnalyzer(
 
         /** 두 눈 간격이 이보다 작으면 정렬 불가로 보고 폴백 */
         private const val MIN_EYE_DIST_PX   = 8f
+
+        // ArcFace 112×112 표준 템플릿 (눈·입꼬리, 좌우는 x 오름차순)
+        private const val ARC_EYE_L_X   = 38.2946f
+        private const val ARC_EYE_L_Y   = 51.6963f
+        private const val ARC_EYE_R_X   = 73.5318f
+        private const val ARC_EYE_R_Y   = 51.5014f
+        private const val ARC_MOUTH_L_X = 41.5493f
+        private const val ARC_MOUTH_L_Y = 92.3655f
+        private const val ARC_MOUTH_R_X = 70.7299f
+        private const val ARC_MOUTH_R_Y = 92.2041f
     }
 }
